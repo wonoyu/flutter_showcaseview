@@ -22,8 +22,6 @@
 
 import 'package:flutter/material.dart';
 
-import 'showcase_widget.dart';
-
 /// Displays an overlay Widget as constructed by the given [overlayBuilder].
 ///
 /// The overlay built by the [overlayBuilder] can be conditionally shown and
@@ -116,14 +114,22 @@ class _OverlayBuilderState extends State<OverlayBuilder> {
     }
   }
 
+  // void addToOverlay(OverlayEntry overlayEntry) async {
+  //   if (mounted) {
+  //     final showCaseContext = ShowCaseWidget.of(context).context;
+  //     // TODO: switch to Overlay.maybeOf once we support dart 2.19 minimum.
+  //     final showCaseOverlay =
+  //         showCaseContext.findAncestorStateOfType<OverlayState>();
+  //     final overlay = context.findAncestorStateOfType<OverlayState>();
+  //     (showCaseOverlay ?? overlay)?.insert(overlayEntry);
+  //   }
+  // }
+
   void addToOverlay(OverlayEntry overlayEntry) async {
     if (mounted) {
-      final showCaseContext = ShowCaseWidget.of(context).context;
-      // TODO: switch to Overlay.maybeOf once we support dart 2.19 minimum.
-      final showCaseOverlay =
-          showCaseContext.findAncestorStateOfType<OverlayState>();
-      final overlay = context.findAncestorStateOfType<OverlayState>();
-      (showCaseOverlay ?? overlay)?.insert(overlayEntry);
+      // Use Overlay.of() to get the nearest overlay instead of root
+      final overlay = Overlay.of(context, rootOverlay: false);
+      overlay.insert(overlayEntry);
     }
   }
 

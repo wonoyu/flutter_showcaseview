@@ -117,14 +117,30 @@ class ShowcaseController {
   /// When the root widget size is calculated, the [onRootWidgetSizeCalculated]
   /// callback is triggered with the new size. This allows for custom handling
   /// of size changes, such as adjusting layouts or animations.
+  // void recalculateRootWidgetSize(BuildContext context) {
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     if (!context.mounted) return;
+  //     final rootWidget = context.findRootAncestorStateOfType<State<Overlay>>();
+  //     rootRenderObject = rootWidget?.context.findRenderObject() as RenderBox?;
+  //     rootWidgetSize = rootWidget == null
+  //         ? MediaQuery.of(context).size
+  //         : rootRenderObject?.size;
+  //     if (!showCaseWidgetState.enableShowcase) return;
+  //     updateControllerData();
+  //     showCaseWidgetState.updateOverlay?.call(
+  //       showCaseWidgetState.isShowcaseRunning,
+  //     );
+  //     config.onRootWidgetSizeCalculated?.call(rootWidgetSize);
+  //   });
+  // }
   void recalculateRootWidgetSize(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
-      final rootWidget = context.findRootAncestorStateOfType<State<Overlay>>();
-      rootRenderObject = rootWidget?.context.findRenderObject() as RenderBox?;
-      rootWidgetSize = rootWidget == null
-          ? MediaQuery.of(context).size
-          : rootRenderObject?.size;
+      // Use nearest overlay for nested navigation support
+      final nearestOverlay = context.findAncestorStateOfType<OverlayState>();
+      rootRenderObject =
+          nearestOverlay?.context.findRenderObject() as RenderBox?;
+      rootWidgetSize = rootRenderObject?.size ?? MediaQuery.of(context).size;
       if (!showCaseWidgetState.enableShowcase) return;
       updateControllerData();
       showCaseWidgetState.updateOverlay?.call(

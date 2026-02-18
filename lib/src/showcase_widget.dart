@@ -527,13 +527,21 @@ class ShowCaseWidgetState extends State<ShowCaseWidget> {
     ];
   }
 
+  // void _updateRootWidget() {
+  //   if (!mounted) return;
+  //   final rootWidget = context.findRootAncestorStateOfType<State<Overlay>>();
+  //   rootRenderObject = rootWidget?.context.findRenderObject() as RenderBox?;
+  //   rootWidgetSize = rootWidget == null
+  //       ? MediaQuery.of(context).size
+  //       : rootRenderObject?.size;
+  // }
+
   void _updateRootWidget() {
     if (!mounted) return;
-    final rootWidget = context.findRootAncestorStateOfType<State<Overlay>>();
-    rootRenderObject = rootWidget?.context.findRenderObject() as RenderBox?;
-    rootWidgetSize = rootWidget == null
-        ? MediaQuery.of(context).size
-        : rootRenderObject?.size;
+    // Use nearest overlay instead of root overlay for nested navigation support
+    final nearestOverlay = context.findAncestorStateOfType<OverlayState>();
+    rootRenderObject = nearestOverlay?.context.findRenderObject() as RenderBox?;
+    rootWidgetSize = rootRenderObject?.size ?? MediaQuery.of(context).size;
   }
 
   void _barrierOnTap(Showcase firstShowcaseConfig) {
