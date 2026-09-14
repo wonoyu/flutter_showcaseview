@@ -40,10 +40,12 @@ class OverlayBuilder extends StatefulWidget {
     required this.child,
     required this.updateOverlay,
     this.overlayBuilder,
+    this.rootOverlay = false,
   });
 
   final WidgetBuilder? overlayBuilder;
   final Widget child;
+  final bool rootOverlay;
 
   /// A callback that provides a way to control the overlay visibility from
   /// showcase widget
@@ -127,8 +129,7 @@ class _OverlayBuilderState extends State<OverlayBuilder> {
 
   void addToOverlay(OverlayEntry overlayEntry) async {
     if (mounted) {
-      // Use Overlay.of() to get the nearest overlay instead of root
-      final overlay = Overlay.of(context, rootOverlay: false);
+      final overlay = Overlay.of(context, rootOverlay: widget.rootOverlay);
       overlay.insert(overlayEntry);
     }
   }

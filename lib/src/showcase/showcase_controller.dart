@@ -136,10 +136,12 @@ class ShowcaseController {
   void recalculateRootWidgetSize(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
-      // Use nearest overlay for nested navigation support
-      final nearestOverlay = context.findAncestorStateOfType<OverlayState>();
+      final overlay = Overlay.maybeOf(
+        context,
+        rootOverlay: showCaseWidgetState.useRootNavigator,
+      );
       rootRenderObject =
-          nearestOverlay?.context.findRenderObject() as RenderBox?;
+          overlay?.context.findRenderObject() as RenderBox?;
       rootWidgetSize = rootRenderObject?.size ?? MediaQuery.of(context).size;
       if (!showCaseWidgetState.enableShowcase) return;
       updateControllerData();

@@ -119,6 +119,14 @@ class ShowCaseWidget extends StatefulWidget {
   /// Defaults to [].
   final List<GlobalKey> hideFloatingActionWidgetForShowcase;
 
+  /// Whether to display the showcase overlay in the root navigator's overlay.
+  ///
+  /// Useful when using nested navigation (such as GoRouter's StatefulShellRoute)
+  /// so that the overlay barrier covers the shell's BottomNavigationBar or AppBar.
+  ///
+  /// Defaults to `false`.
+  final bool useRootNavigator;
+
   /// A widget that manages multiple Showcase widgets.
   ///
   /// This widget provides a way to sequentially showcase multiple widgets
@@ -148,6 +156,7 @@ class ShowCaseWidget extends StatefulWidget {
   /// - `globalTooltipActionConfig`: Configuration options for the global tooltip actions.
   /// - `globalFloatingActionWidget`: Custom static floating action widget to show a static widget anywhere for all the showcase widgets.
   /// - `hideFloatingActionWidgetForShowcase`: Hides a [globalFloatingActionWidget] for the provided showcase keys.
+  /// - `useRootNavigator`: Whether to display the showcase overlay in the root navigator's overlay (defaults to `false`).
   const ShowCaseWidget({
     required this.builder,
     this.onFinish,
@@ -168,6 +177,7 @@ class ShowCaseWidget extends StatefulWidget {
     this.globalTooltipActions,
     this.globalFloatingActionWidget,
     this.hideFloatingActionWidgetForShowcase = const [],
+    this.useRootNavigator = false,
   });
 
   static GlobalKey? activeTargetWidget(BuildContext context) => context
@@ -214,6 +224,8 @@ class ShowCaseWidgetState extends State<ShowCaseWidget> {
   bool get disableBarrierInteraction => widget.disableBarrierInteraction;
 
   bool get enableShowcase => widget.enableShowcase;
+
+  bool get useRootNavigator => widget.useRootNavigator;
 
   bool get isShowCaseCompleted => ids == null && activeWidgetId == null;
 
@@ -294,6 +306,7 @@ class ShowCaseWidgetState extends State<ShowCaseWidget> {
   @override
   Widget build(BuildContext context) {
     return OverlayBuilder(
+      rootOverlay: widget.useRootNavigator,
       updateOverlay: (updateOverlays) => updateOverlay = updateOverlays,
       overlayBuilder: (_) {
         final controller = _getCurrentActiveControllers;
@@ -538,9 +551,9 @@ class ShowCaseWidgetState extends State<ShowCaseWidget> {
 
   void _updateRootWidget() {
     if (!mounted) return;
-    // Use nearest overlay instead of root overlay for nested navigation support
-    final nearestOverlay = context.findAncestorStateOfType<OverlayState>();
-    rootRenderObject = nearestOverlay?.context.findRenderObject() as RenderBox?;
+    final overlay =
+        Overlay.maybeOf(context, rootOverlay: widget.useRootNavigator);
+    rootRenderObject = overlay?.context.findRenderObject() as RenderBox?;
     rootWidgetSize = rootRenderObject?.size ?? MediaQuery.of(context).size;
   }
 
@@ -556,11 +569,7 @@ class ShowCaseWidgetState extends State<ShowCaseWidget> {
   void _initRootWidget() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final rootWidget = context.findRootAncestorStateOfType<State<Overlay>>();
-      rootRenderObject = rootWidget?.context.findRenderObject() as RenderBox?;
-      rootWidgetSize = rootWidget == null
-          ? MediaQuery.of(context).size
-          : rootRenderObject?.size;
+      _updateRootWidget();
     });
   }
 
